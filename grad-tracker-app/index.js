@@ -14,7 +14,7 @@ app.set('views', path.join(__dirname, 'views'));
 /*************** Middleware *****************/
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(express.static('public'));
+app.use(express.static(path.join(__dirname, 'public')));
 
 // const attachDatabase = function (req, res, next) {
 //     req.db = db;
