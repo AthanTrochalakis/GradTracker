@@ -9,8 +9,9 @@
 </head>
 <body>
 	<h1 id="name" style="font-family:Arial"><br><br><br>GradTracker</h1>
-	<form>
-		<label for="username">Username:</label>
+	<form method="POST" action="/login">
+		<% if (error) { %><p style="color:red"><%= error %></p><% } %>
+		<label for="username">Email:</label>
 		<input type="text" id="username" name="username"><br><br>
 		<label for="password">Password:</label>
 		<input type="text" id="password" name="password"><br><br>
