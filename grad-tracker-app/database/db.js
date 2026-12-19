@@ -1,3 +1,51 @@
-/* I don't know what to do about this yet 
-*  I think we will need a bunch of statements to create the tables if they don't already exist and then maybe statemements to populate the database idk...
-*/
+const fs = require("node:fs");
+const sqlite3 = require("better-sqlite3");
+
+class Database {
+    //database object
+    #db;
+
+    /**
+     * Creates a database
+     * @contructor
+     * @param {String} filename the database file
+     * @param {String} schemaFile the schema for the database 
+     */
+    constructor(filename, schemaFile){
+        this.#db = new sqlite3(filename);
+        this.#db.pragma('foreign_keys = ON');
+        if (schemaFile) {
+            this.#db.exec(fs.readFileSync(schemaFile, 'utf-8'));
+       }
+    }
+
+    /** 
+     * Closes the database connection
+     */
+    close() {
+        this.#db.close((err) => {
+            if (err) {
+                console.error("Database couldn't be closed: ", err);
+            }
+        });
+    }
+
+
+    getStudent(studentID){
+        return this.#db.prepare(`
+           SELECT firstName, lastName, major
+           FROM Students
+           WHERE studentID = ?
+            `).get(studentID);
+    }
+
+    checkLogin(email, password){
+        return this.#db.prepare(`
+            SELECT studentID
+            FROM Students
+            WHERE lower(email) = lower(?) AND password = ?
+            `).get(email, password);
+    }
+}
+
+module.exports = Database;
