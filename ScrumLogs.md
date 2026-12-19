@@ -18,3 +18,10 @@
 
 ## Tuesday December 8, 2026 
   - Discussed progress made and where we are stuck on our tasks 
+
+## Thursday December 17, 2026
+  - Decided what needed to be done to finish the project and who would do which part 
+    - fix the dual git branches 
+    - add login page functionality 
+    - add more dummy data to database 
+    - add a few extra fields to the webpage 
