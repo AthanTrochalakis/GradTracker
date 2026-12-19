@@ -13,8 +13,8 @@
 </style>
 </head>
 <body>
-	<h1 id="name" style="font-family:Arial">Welcome, </h1>
-	<h2 id="majors" style="font-family:Arial">Your Majors: </h2>
+	<h1 id="name" style="font-family:Arial">Welcome, <%= student.firstName %> <%= student.lastName %></h1>
+	<h2 id="majors" style="font-family:Arial">Your Majors: <%= student.major %></h2>
 	<h2 id="completion" style="font-family:Arial">Total Requirements: </h2>
 	<div class="center">
 		<canvas id="canvas" width="1050" height="700"></canvas>

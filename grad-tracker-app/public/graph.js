@@ -25,16 +25,16 @@ credits.set(elec, 2);
 const newAccount = new Account("flastname", "abc123", "FirstName", "LastName", majors, credits);
 
 function updateHTML(){
-	document.getElementById("name").innerHTML += newAccount.getName();
-	var majorsString = "";
+	// document.getElementById("name").innerHTML += newAccount.getName();
+	// var majorsString = "";
 	var newMajors = newAccount.getMajors();
-	for(let i = 1; i < newMajors.length; i++){
-		majorsString += newMajors[i].getTitle();
-		if(i < newMajors.length - 1){
-			majorsString += ", ";
-		}
-	}
-	document.getElementById("majors").innerHTML += majorsString;
+	// for(let i = 1; i < newMajors.length; i++){
+	// 	majorsString += newMajors[i].getTitle();
+	// 	if(i < newMajors.length - 1){
+	// 		majorsString += ", ";
+	// 	}
+	// }
+	// document.getElementById("majors").innerHTML += majorsString;
 	var currCredits = newAccount.getCredits();
 	var currCreditsSum = 0;
 	currCredits.forEach(function(value, key){
@@ -56,7 +56,7 @@ function drawGraphs(){
 	var graphWidth;
 	var currNeeded = newAccount.getNeededCredits();
 	var currCredits = newAccount.getCredits();
-	for(let i = 0; i < majors.length + 1; i++){
+	for(let i = 0; i < majors.length; i++){
 		var currMajorNeeded = 0;
 		if(majors[i].getReqs() !== "undefined"){
 			currMajorNeeded = majors[i].getReqs();
