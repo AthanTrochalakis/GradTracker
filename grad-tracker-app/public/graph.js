@@ -2,43 +2,30 @@ var cnvs = document.getElementById("canvas");
 var c = cnvs.getContext("2d");
 
 var graphX = 150;
-var graphHeight = 350;
-
-const capstone = new Req("Capstone", 1);
-const algo = new Req("Algorithms", 1);
-const elec = new Req("Electives", 3);
-var csReqs = new Array(capstone, algo, elec);
-const compSci = new Major("Computer Science", csReqs);
+var graphWidth = 750;
 
 const lang = new Req("Language", 6);
-const culture = new Req("Culture", 3);
-var japnReqs = new Array(lang, culture);
-const japanese = new Major("Japanese", japnReqs);
+const cult = new Req("Culture", 3);
+var jpReqs = new Array(lang, cult);
+const japn = new Major("Japanese", jpReqs);
 
-var majors = new Array(compSci, japanese);
+var majors = new Array(japn);
 
 var credits = new Map();
-credits.set(capstone, 0);
-credits.set(algo, 1);
-credits.set(elec, 2);
+credits.set(lang, 2);
+credits.set(cult, 3);
 
 const newAccount = new Account("flastname", "abc123", "FirstName", "LastName", majors, credits);
 
 function updateHTML(){
-	// document.getElementById("name").innerHTML += newAccount.getName();
-	// var majorsString = "";
+	var majorsString = "";
 	var newMajors = newAccount.getMajors();
-	// for(let i = 1; i < newMajors.length; i++){
-	// 	majorsString += newMajors[i].getTitle();
-	// 	if(i < newMajors.length - 1){
-	// 		majorsString += ", ";
-	// 	}
-	// }
-	// document.getElementById("majors").innerHTML += majorsString;
 	var currCredits = newAccount.getCredits();
 	var currCreditsSum = 0;
+	var classesAmnt = 0;
 	currCredits.forEach(function(value, key){
 		currCreditsSum += value;
+		classesAmnt++;
 	});
 	var currNeeded = newAccount.getNeededCredits();
 	var neededCreditsSum = 0;
@@ -47,13 +34,13 @@ function updateHTML(){
 	});
 	var completion = Math.round((currCreditsSum / neededCreditsSum) * 100);
 	document.getElementById("completion").innerHTML += completion + "% Completed (" + currCreditsSum + "/" + neededCreditsSum + ")";
-	
-	cnvs.setAttribute("height", (graphHeight + 110) * newMajors.length);
+
+	cnvs.setAttribute("height", (classesAmnt * 120) + (newMajors.length * 100));
 }
 
 function drawGraphs(){
 	var graphY;
-	var graphWidth;
+	var graphHeight;
 	var currNeeded = newAccount.getNeededCredits();
 	var currCredits = newAccount.getCredits();
 	for(let i = 0; i < majors.length; i++){
@@ -61,8 +48,11 @@ function drawGraphs(){
 		if(majors[i].getReqs() !== "undefined"){
 			currMajorNeeded = majors[i].getReqs();
 		}
-		graphY = 60 + (i * graphHeight) + (i * 100);
-		graphWidth = (currMajorNeeded.length * 140) + 20;
+		graphHeight = (currMajorNeeded.length * 120);
+		graphY = 80;
+		if(i > 0){
+			graphY = 80 + ((i * (majors[i-1].getReqs().length)) * 120) + (i * 100);
+		}
 		
 		var j = 0;
 		var currSum = 0;
@@ -78,25 +68,25 @@ function drawGraphs(){
 				neededSum += value.getTarget();
 			}
 			c.fillStyle = "#bbbbbb";
-			c.fillRect(barX, graphY, 120, graphHeight);
+			c.fillRect(graphX, graphY + (j * 120), graphWidth, 100);
 			c.fillStyle = "#483D8B";
-			c.fillRect(barX, graphY + (graphHeight - (graphHeight * barFill)), 120, (graphHeight * barFill));
+			c.fillRect(graphX, graphY + (j * 120), graphWidth * barFill, 100);
 			c.fillStyle = "black";
 			c.font = "18px Arial";
-			c.fillText(value.getClassName(), barX, graphY + graphHeight + 20);
-			c.fillText("(" + currReqCredits + "/" + value.getTarget() + ")", barX, graphY + graphHeight + 40);
+			c.fillText(value.getClassName(), graphX - 100, graphY + (j * 120) + 20);
+			c.fillText("(" + currReqCredits + "/" + value.getTarget() + ")", graphX - 100, graphY + (j * 120) + 40);
 			j++;
 		});
 		
 		c.lineWidth = 4;
 		c.fillStyle = "black";
 		c.beginPath();
-		c.moveTo(graphX, graphY);
-		c.lineTo(graphX, graphY + graphHeight + 2);
+		c.moveTo(graphX - 2, graphY);
+		c.lineTo(graphX + graphWidth, graphY);
 		c.stroke();
 		c.beginPath();
-		c.moveTo(graphX, graphY + graphHeight);
-		c.lineTo(graphX + graphWidth, graphY + graphHeight);
+		c.moveTo(graphX, graphY);
+		c.lineTo(graphX, graphY + graphHeight);
 		c.stroke();
 		
 		var currCompletion = Math.round((currSum / neededSum) * 100);
@@ -105,10 +95,10 @@ function drawGraphs(){
 		}
 		
 		c.font = "32px Arial";
-		c.fillText(majors[i].getTitle() + " Requirements: " + currCompletion + "% Completed (" + currSum + "/" + neededSum + ")", graphX - 140, graphY - 20);
+		c.fillText(majors[i].getTitle() + " Requirements: " + currCompletion + "% Completed (" + currSum + "/" + neededSum + ")", graphX - 140, graphY - 40);
 		c.font = "20px Arial";
-		c.fillText("Fulfilled", graphX - 80, graphY + 20);
-		c.fillText("No Progress", graphX - 122, graphY + (graphHeight - 10));
+		c.fillText("Fulfilled", graphX + (graphWidth - 70), graphY - 10);
+		c.fillText("No Progress", graphX, graphY - 10);
 	}
 }
 
