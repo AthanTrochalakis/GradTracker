@@ -2,8 +2,8 @@
 <html>
 <head>
 <style>
-	h1 {text-align: center;}
-	h2 {text-align: center;}
+	h1 {text-align: center; font-family:Arial;}
+	h2 {text-align: center; font-family:Arial;}
 	.center{
 		display: flex;
 		justify-content: center;
@@ -13,9 +13,9 @@
 </style>
 </head>
 <body>
-	<h1 id="name" style="font-family:Arial">Welcome, <%= student.firstName %> <%= student.lastName %></h1>
-	<h2 id="majors" style="font-family:Arial">Your Majors: <%= student.major %></h2>
-	<h2 id="completion" style="font-family:Arial">Total Requirements: </h2>
+	<h1 id="name">Welcome, <%= student.firstName %> <%= student.lastName %></h1>
+	<h2 id="majors">Your Majors: <%= student.major %></h2>
+	<h2 id="completion">Total Requirements: </h2>
 	<div class="center">
 		<canvas id="canvas" width="1050" height="700"></canvas>
 	</div>
@@ -23,6 +23,13 @@
 	<script src="credits.js" type="text/javascript" defer></script>
 	<script src="major.js" type="text/javascript" defer></script>
 	<script src="account.js" type="text/javascript" defer></script>
+	<script>
+		var fName = "<%= student.firstName %>"
+		var lName = "<%= student.lastName %>"
+		var currMajor = "<%= student.major %>"
+		var takenString = "<%= takenTuples %>"
+		var reqString = "<%= reqTuples %>"
+	</script>
 	<script src="graph.js" type="text/javascript" defer></script>
 </body>
 </html>
