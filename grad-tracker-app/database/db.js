@@ -7,7 +7,7 @@ class Database {
 
     /**
      * Creates a database
-     * @contructor
+     * @constructor
      * @param {String} filename the database file
      * @param {String} schemaFile the schema for the database 
      */
@@ -38,7 +38,23 @@ class Database {
            WHERE studentID = ?
             `).get(studentID);
     }
-
+	
+	getTaken(studentID){
+		return this.#db.prepare(`
+			SELECT dept, number
+			FROM Taken
+			WHERE studentID = ?
+			`).all(studentID);
+	}
+	
+	getReqs(studentID){
+		return this.#db.prepare(`
+			SELECT dept, number
+			FROM Students natural join Requirements
+			WHERE Students.major = Requirements.program AND studentID = ?
+			`).all(studentID);
+	}
+	
     checkLogin(email, password){
         return this.#db.prepare(`
             SELECT studentID
