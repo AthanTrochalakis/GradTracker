@@ -17,7 +17,17 @@ router.post('/login', (req, res) => {
         return res.status(401).render('login', { error: 'Incorrect email or password' });
     }
     const student = req.db.getStudent(match.studentID);
-    res.render('graph', { student: student })
+	const taken = req.db.getTaken(match.studentID);
+	const reqs = req.db.getReqs(match.studentID);
+	var takenTuples = [];
+	var reqTuples = [];
+	taken.forEach(function (row){
+		takenTuples.push(row.dept + "," + row.number + "|");
+	});
+	reqs.forEach(function (row){
+		reqTuples.push(row.dept + "," + row.number + "|");
+	});
+    res.render('graph', { student: student, takenTuples: takenTuples, reqTuples: reqTuples })
 })
 
 router.get('/graph', (req, res) => {
