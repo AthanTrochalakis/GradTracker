@@ -1,31 +1,55 @@
 var cnvs = document.getElementById("canvas");
 var c = cnvs.getContext("2d");
-
+	
 var graphX = 150;
 var graphWidth = 750;
 
-const lang = new Req("Language", 6);
-const cult = new Req("Culture", 3);
-var jpReqs = new Array(lang, cult);
-const japn = new Major("Japanese", jpReqs);
+if(currMajor.includes("&amp;")){
+	currMajor = currMajor.substring(0, currMajor.indexOf("amp;")) + currMajor.substring(currMajor.indexOf("amp;") + 4);
+}
 
-var majors = new Array(japn);
+var taken = takenString.split("|");
+var needed = reqString.split("|");
+taken.pop();
+needed.pop();
+for(let i = 0; i < taken.length; i++){
+	var halves = taken[i].split(",");
+	if(i > 0){
+		halves.shift();
+	}
+	taken[i] = halves[0] + " " + halves[1];
+}
+for(let i = 0; i < needed.length; i++){
+	var halves = needed[i].split(",");
+	if(i > 0){
+		halves.shift();
+	}
+	needed[i] = halves[0] + " " + halves[1];
+}
+
+var reqs = [];
+for(let i = 0; i < needed.length; i++){
+	reqs.push(new Req(needed[i], 1));
+}
+var majors = [new Major(currMajor, reqs)];
 
 var credits = new Map();
-credits.set(lang, 2);
-credits.set(cult, 3);
+for(let i = 0; i < taken.length; i++){
+	credits.set(taken[i], 1);
+}
 
-const newAccount = new Account("flastname", "abc123", "FirstName", "LastName", majors, credits);
+const newAccount = new Account(fName, lName, majors, credits);
 
 function updateHTML(){
 	var majorsString = "";
 	var newMajors = newAccount.getMajors();
 	var currCredits = newAccount.getCredits();
 	var currCreditsSum = 0;
-	var classesAmnt = 0;
-	currCredits.forEach(function(value, key){
-		currCreditsSum += value;
-		classesAmnt++;
+	var currMajorNeeded = majors[0].getReqs();
+	currMajorNeeded.forEach(function(value, key){
+		if(currCredits.has(value.getClassName())){
+			currCreditsSum += currCredits.get(value.getClassName());
+		}
 	});
 	var currNeeded = newAccount.getNeededCredits();
 	var neededCreditsSum = 0;
@@ -35,7 +59,7 @@ function updateHTML(){
 	var completion = Math.round((currCreditsSum / neededCreditsSum) * 100);
 	document.getElementById("completion").innerHTML += completion + "% Completed (" + currCreditsSum + "/" + neededCreditsSum + ")";
 
-	cnvs.setAttribute("height", (classesAmnt * 120) + (newMajors.length * 100));
+	cnvs.setAttribute("height", (reqs.length * 120) + (newMajors.length * 100));
 }
 
 function drawGraphs(){
@@ -44,10 +68,7 @@ function drawGraphs(){
 	var currNeeded = newAccount.getNeededCredits();
 	var currCredits = newAccount.getCredits();
 	for(let i = 0; i < majors.length; i++){
-		var currMajorNeeded = 0;
-		if(majors[i].getReqs() !== "undefined"){
-			currMajorNeeded = majors[i].getReqs();
-		}
+		var currMajorNeeded = majors[i].getReqs();
 		graphHeight = (currMajorNeeded.length * 120);
 		graphY = 80;
 		if(i > 0){
@@ -61,12 +82,12 @@ function drawGraphs(){
 			var barX = graphX + (j * 140) + 20;
 			var barFill = 0;
 			var currReqCredits = 0;
-			if(typeof currCredits.get(value) !== "undefined"){
-				currReqCredits = currCredits.get(value)
-				barFill = currCredits.get(value) / value.getTarget();
-				currSum += currCredits.get(value);
-				neededSum += value.getTarget();
+			if(typeof currCredits.get(value.getClassName()) !== "undefined"){
+				currReqCredits = currCredits.get(value.getClassName())
+				barFill = currCredits.get(value.getClassName()) / value.getTarget();
+				currSum += currCredits.get(value.getClassName());
 			}
+			neededSum += value.getTarget();
 			c.fillStyle = "#bbbbbb";
 			c.fillRect(graphX, graphY + (j * 120), graphWidth, 100);
 			c.fillStyle = "#483D8B";
