@@ -1,40 +1,38 @@
 class Account{
-	constructor(newUsername, newPass, newFirstName, newLastName, newMajors, newCredits){
-		this.username = newUsername;
-		this.pass = newPass;
+	constructor(newFirstName, newLastName, newMajors, newCredits){
 		this.firstName = newFirstName;
 		this.lastName = newLastName;
 		this.majors = newMajors;
 		
-		//reqs: [["100 Conn", 1, 1], ["CCS", 1, 1], ["EXPL", 0, 1], ["KNOW", 1, 2], 
-		//["200-400 Conn", 1, 2], ["Language", 1, 2]], //[1] = credits acquired, [2] = total credits needed
-		const conn100 = new Req("Conn 100", 1);
-		const ccs = new Req("CCS", 1);
-		const expl = new Req("EXPL", 1);
-		const know = new Req("KNOW", 2);
-		const conn200 = new Req("Conn 200-400", 2);
-		const lang = new Req("Language", 2);
-		var coreReqs = new Array(conn100, ccs, expl, know, conn200, lang);
-		const core = new Major("Core", coreReqs);
-		this.majors.unshift(core);
-		
-		this.credits = newCredits;
+		var parsedCredits = new Map();
 		var needed = new Map();
 		for(let i = 0; i < this.majors.length; i++){
+			if(this.majors[i].getTitle() == "Japanese Language & Culture"){
+				newCredits.forEach(function(value, key){
+					if(key.substring(0, key.indexOf(" ")) == "JAPN"){
+						if(parsedCredits.has("Language")){
+							parsedCredits.set("Language", parsedCredits.get("Language") + 1);
+						} else{
+							parsedCredits.set("Language", 1);
+						}
+					} else{
+						if(parsedCredits.has("Culture")){
+							parsedCredits.set("Culture", parsedCredits.get("Culture") + 1);
+						} else{
+							parsedCredits.set("Culture", 1);
+						}
+					}
+				});
+				this.credits = parsedCredits;
+			} else{
+				this.credits = newCredits;
+			}
 			var currReqs = this.majors[i].getReqs();
 			for(let j = 0; j < currReqs.length; j++){
 				needed.set(currReqs[j], currReqs[j].getTarget());
 			}
 		}
 		this.neededCredits = needed;
-	}
-	
-	getUsername(){
-		return this.username;
-	}
-	
-	getPass(){
-		return this.pass;
 	}
 	
 	getName(){
